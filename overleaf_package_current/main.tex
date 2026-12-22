@@ -59,9 +59,9 @@ Capacity knee-point prediction is an early-warning problem rather than a generic
 
 Building on this insight, extensive research has explored diverse diagnostic modalities to extract subtle prognostic signals prior to appreciable capacity loss. These include differential discharge characteristics, electrochemical impedance spectra, and formation-stage $Q(V)$ measurements \cite{jiang2023predicting,zhang2020impedance,rhyu2025formation}. Modern analytical pipelines integrate feature extraction, selection, and regression, while hybrid representations merge handcrafted and learned early-cycle features \cite{fei2021framework,roman2021pipeline,fei2022earlystage}. For early knee-cycle prediction, this motivates exploring how predictive information is localized across the discharge curve, as spatial details may be diluted or obscured by whole-curve summaries \cite{li2021oneshot, strange2021onecycle, paulson2022feature}.
 
-Against this background, recent studies have increasingly examined the onset of accelerated degradation in addition to conventional remaining-useful-life estimation. Relaxation-voltage approaches jointly estimate the knee point and remaining useful life, whereas history-free signals support degradation-stage assessment without long operating histories \cite{fan2024relaxation,zhao2024historyfree}. Generative models forecast SOH trajectories with knee and end-of-life quantities, while physics-guided learning incorporates knee information into full-trajectory prediction \cite{hu2025batterygpt,jia2024kneepoint}. Curve-level analyses based on differential voltage, incremental capacity, and local shape features further show the value of examining localized curve regions for knee-relevant representations \cite{fuhrmann2024dva,zheng2018icadva,wang2025ica,wang2024capacity,yu2025knee}. Wu et al.~\cite{wu2026crosscondition} used the mean of $\Delta Q(V)$ over a dataset-specific mid-voltage interval as one of the features for cross-condition knee-point prediction. These data-driven associations provide an empirical complement to physics-based diagnostics \cite{birkl2017diagnostics,li2025degradationmodes}.
+Against this background, recent studies have increasingly examined the onset of accelerated degradation in addition to conventional remaining-useful-life estimation. Relaxation-voltage approaches jointly estimate the knee point and remaining useful life, whereas history-free signals support degradation-stage assessment without long operating histories \cite{fan2024relaxation,zhao2024historyfree}. Generative models forecast SOH trajectories with knee and end-of-life quantities, while physics-guided learning incorporates knee information into full-trajectory prediction \cite{hu2025batterygpt,jia2024kneepoint}. Curve-level analyses based on differential voltage, incremental capacity, and local shape features further show the value of examining localized curve regions for knee-relevant representations \cite{fuhrmann2024dva,zheng2018icadva,wang2025ica,wang2024capacity,yu2025knee}. These data-driven associations provide an empirical complement to physics-based diagnostics \cite{birkl2017diagnostics,li2025degradationmodes}.
 
-In parallel with knee-targeted modeling, ensuring prediction robustness under changing operating conditions has become increasingly important. Domain-adapted, physics-informed, and domain-generalization methods address shifts in cell populations, protocols, temperatures, and chemistries \cite{lu2023deepsoh,wang2024pinn,zhang2025batlinet,li2024varying,tan2024magnet}. These studies highlight distributional change as a central consideration in battery prognosis and motivate explicit evaluation beyond the development distribution. Within this broader context, spatially localized discharge-curve descriptors offer a complementary feature-level route for representing early degradation information.
+In parallel with knee-targeted modeling, ensuring prediction robustness under changing operating conditions has become increasingly important. Domain-adapted, physics-informed, and domain-generalization methods address shifts in cell populations, protocols, temperatures, and chemistries \cite{lu2023deepsoh,wang2024pinn,zhang2025batlinet,li2024varying,tan2024magnet}. These studies highlight distributional change as a central consideration in battery prognosis and motivate explicit evaluation beyond the development distribution. Wu et al.~\cite{wu2026crosscondition} incorporated the mean of $\Delta Q(V)$ over a dataset-specific mid-voltage interval into an interpretable residual neural network for cross-condition knee-point prediction. Within this broader context, spatially localized discharge-curve descriptors offer a complementary feature-level route for representing early degradation information.
 
 The practical use of localized descriptors depends on how they are selected. Overlapping Local DeltaQ windows generate ordered and highly correlated candidates; with small cohorts, their rankings can be unstable, and the spatial distribution of the retained descriptors may vary substantially across resamples \cite{nogueira2018stability, kalousis2007stability}. Fused lasso couples adjacent coefficients to exploit ordering \cite{tibshirani2005fused}. Stability selection evaluates ranking reproducibility under resampling, whereas random-forest interval selection identifies informative domains in functional predictors \cite{meinshausen2010stability,servien2024interval}. Motivated by these principles, a remaining challenge is to select localized discharge-curve descriptors reproducibly in small cohorts and to evaluate their predictive value across experimental batches and operating conditions.
 
@@ -116,19 +116,6 @@ The complete raw SOH trajectory was first smoothed using a second-order Savitzky
 \end{equation}
 where $s_i^{\mathrm{SG}}(c_{i,\ell})$ is the Savitzky--Golay-smoothed trajectory and $\widetilde{s}_i(c_{i,\ell})=\widetilde{s}_{i,\ell}$.
 
-% \begin{figure}[!t]
-% \centering
-% \begin{minipage}[t]{0.48\textwidth}
-%   \vspace{0pt}\centering
-% \includegraphics[width=\linewidth]{Figure1a.png}
-% \end{minipage}\hfill%
-% \begin{minipage}[t]{0.48\textwidth}
-%   \vspace{0pt}\centering
-% \includegraphics[width=\linewidth]{Figure1b.png}
-% \end{minipage}
-% \caption{SOH preprocessing for a representative development cell. (a) SOH trajectories before and after smoothing and monotonicity correction. (b) Pointwise departures of the processed trajectories from the raw record.}
-% \label{fig:soh_preprocessing}
-% \end{figure}
 
 \begin{figure}[!t]
 \centering
@@ -214,8 +201,6 @@ q_i^{(150)}(u_r)-q_i^{(10)}(u_r),
 \qquad
 r=0,\ldots,L-1.
 \end{equation}
-
-For reproducibility, the archived cycle dictionaries were accessed using the requested cycle key $c$, with $c-1$ used when the requested key was unavailable.
 
 Following Severson et al. \cite{severson2019data}, cycle 10 was selected as the reference cycle. Cycle 150 was used as the endpoint of the prescribed early observation window for the primary model comparisons, aiming to balance the accumulation of informative degradation signatures with the timeliness of early knee-cycle prediction. For the observation-budget analysis, the same construction was applied with $N\in\{50,100,150\}$, yielding $\Delta q_i^{(N)}(u_r)=q_i^{(N)}(u_r)-q_i^{(10)}(u_r)$. Because all $Q_{d,\mathrm{lin}}$ inputs shared the same 1000-point voltage grid, the curves were differenced pointwise. The coordinate $u_r$ re-indexes this grid without resampling the curves. For the external validation in Section~\ref{subsec:hust_external}, the same normalized positional indexing and descriptor extraction procedure were applied to a voltage grid constructed for the HUST dataset.
 
@@ -549,7 +534,7 @@ We used $\alpha=0.10$. The resulting constant-width interval was used to summari
 \subsection{Evaluation Cohorts}
 \label{subsec:experimental_design}
 
-The official partitions defined by Severson et al.~\cite{severson2019data} were retained as the basis of the main evaluation design. The external validation on the HUST dataset followed a separate training and held-out evaluation protocol, as described in Section~\ref{subsec:hust_external}. Predictions were made at cycle 150 using measurements from the first 150 cycles. For a cell with knee cycle $y_i$, the prediction lead time was $L_i=y_i-150$. Of the 124 cells in the original dataset, 123 had knee cycles beyond the 150-cycle observation boundary ($y_i>150$) and were retained for prediction evaluation. The cohorts comprised 41 training cells, 42 primary-test cells, and 40 secondary-test cells. Table~\ref{tab:dataset} summarizes their sizes and knee-cycle distributions, with knee cycles reported as the median and the first and third quartiles in brackets.
+The official partitions defined by Severson et al.~\cite{severson2019data} were retained as the basis of the main evaluation design. The external validation on the HUST dataset followed a separate training and held-out evaluation protocol, as described in Section~\ref{subsec:hust_external}. Predictions were made at cycle 150 using measurements from the first 150 cycles. For a cell with knee cycle $y_i$, the prediction lead time was $L_i=y_i-150$. Of the 124 cells that satisfied the primary knee criteria, 123 were retained for prediction evaluation ($y_i>150$), with only primary-test cell \texttt{b2c1} excluded because its knee occurred at cycle 94. The cohorts comprised 41 training cells, 42 primary-test cells, and 40 secondary-test cells. Table~\ref{tab:dataset} summarizes their sizes and knee-cycle distributions, with knee cycles reported as the median and the first and third quartiles in brackets.
 
 \begin{table}[!ht]
 \caption{Cell counts, source-batch composition, and knee-cycle distributions across the Severson evaluation cohorts.}
@@ -603,9 +588,9 @@ The 326 localized DeltaQ candidates provide overlapping and potentially redundan
 Selector & Outer-fold MAE (mean $\pm$ SD) & Worst-fold MAE & Mean Jaccard \\
 \midrule
 Bootstrap-stable    & $48.91\pm27.65$ & 101.28 & 0.728 \\
-Contiguous-band     & $53.17\pm30.63$ & 114.23 & 0.660 \\
-Region-balanced     & $52.78\pm29.31$ & 110.81 & 0.632 \\
-Pearson             & $56.67\pm32.55$ & 118.86 & 0.593 \\
+Contiguous-band     & $53.17\pm30.63$ & 114.23 & 0.640 \\
+Region-balanced     & $52.78\pm29.31$ & 110.81 & 0.657 \\
+Pearson             & $51.37\pm29.55$ & 108.86 & 0.673 \\
 mRMR-style          & $54.49\pm31.98$ & 113.89 & 0.622 \\
 \botrule
 \end{tabularx}
@@ -614,7 +599,7 @@ mRMR-style          & $54.49\pm31.98$ & 113.89 & 0.622 \\
 
 \FloatBarrier
 
-Among the five selectors, Bootstrap-stable achieved the lowest mean and worst-fold MAEs and the highest mean pairwise Jaccard coefficient (Table~\ref{tab:selector_metrics}). The greater overlap between feature sets selected across folds (0.728 vs.\ 0.593 for Pearson) indicates more reproducible selection.
+Among the five selectors, Bootstrap-stable achieved the lowest mean and worst-fold MAEs and the highest mean pairwise Jaccard coefficient (Table~\ref{tab:selector_metrics}). The greater overlap between feature sets selected across folds (0.728 vs.\ 0.622 for mRMR-style) indicates more reproducible selection.
 
 \FloatBarrier
 
@@ -629,7 +614,7 @@ Among the five selectors, Bootstrap-stable achieved the lowest mean and worst-fo
 
 Figure~\ref{fig:selector_comparison}(a) shows considerable overlap among the fold-wise MAE distributions, despite the lower central tendency of Bootstrap-stable. Panels (b) and (c) further illustrate its favorable error performance and higher feature-set consistency relative to the other selectors.
 
-The regional maps in Figure~\ref{fig:selector_comparison}(d) show that all five selectors emphasize the middle portion of the discharge coordinate to varying degrees. Contiguous-band produces a concentrated selection pattern, while Region-balanced distributes selected descriptors across a broader range of discharge segments. Bootstrap-stable also emphasizes the middle-discharge regions, with selections extending into adjacent regions.
+The regional maps in Figure~\ref{fig:selector_comparison}(d) show that all five selectors emphasize the middle portion of the discharge coordinate to varying degrees. Contiguous-band produces a concentrated selection pattern, while Region-balanced distributes selected descriptors across a broader range of discharge segments. Bootstrap-stable primarily selects descriptors from windows 16--25, corresponding to approximately 2.53--2.94~V on the Severson discharge-voltage grid, with additional selections extending into adjacent regions.
 
 We selected Bootstrap-stable for LDQ-ET based on its development score (Eq.~\ref{eq:selector_development_score}). Refitting on all training cells yielded 37 local-region descriptors and three morphology descriptors, which together with the 30 fixed features formed the final 70-dimensional representation.
 
@@ -681,37 +666,6 @@ Secondary test
 \endgroup
 \end{table}
 
-
-% \begin{figure}[!ht]
-% \centering
-% \begin{minipage}[t]{0.48\textwidth}
-%   \vspace{0pt}\centering
-%   \includegraphics[width=\linewidth]{Figure5a.png}
-% \end{minipage}\hfill%
-% \begin{minipage}[t]{0.48\textwidth}
-%   \vspace{0pt}\centering
-%   \includegraphics[width=\linewidth]{Figure5b.png}
-% \end{minipage}
-
-% \vspace{0.35em}
-
-% \begin{minipage}[t]{0.48\textwidth}
-%   \vspace{0pt}\centering
-%   \includegraphics[width=\linewidth]{Figure5c.png}
-% \end{minipage}\hfill%
-% \begin{minipage}[t]{0.48\textwidth}
-%   \vspace{0pt}\centering
-%   \includegraphics[width=\linewidth]{Figure5d.png}
-% \end{minipage}
-
-% \caption{Test-cohort performance of the frozen LDQ-ET pipeline. (a) Observed and predicted knee cycles. 
-% (b) Absolute-error distributions. 
-% (c) The 12 largest cell-level absolute errors. 
-% (d) Cohort-level MAE across 30 prespecified ExtraTrees seeds; these values assess algorithmic reproducibility rather than independent experimental replication. 
-% Colors distinguish the primary (blue) and secondary (orange) cohorts. 
-% Cell identifiers use \texttt{bNcM}, where \texttt{bN} denotes the source batch and \texttt{cM} denotes the cell identifier.}
-% \label{fig:external_prediction}
-% \end{figure}
 
 \begin{figure}[!ht] 
 \centering 
@@ -853,7 +807,7 @@ To further evaluate the applicability of the proposed framework, we conducted an
 We randomly assigned 53 cells to training and 24 to held-out testing. The held-out cells had a knee-cycle median of 1167 [888, 1348], close to the training median of 1173, and spanned 675 to 1767 cycles. We refitted the pipelines on HUST using the prespecified selection rules and ExtraTrees configuration, with imputation and descriptor selection confined to the training cells. The base inputs comprised raw capacity/SOH and Global $\Delta Q$ features. Two further models added 40 local descriptors selected by absolute Pearson correlation or bootstrap-stable ranking. The Random Forest comparator used the same features as the bootstrap-stable ExtraTrees model. Performance metrics were averaged over 30 runs with different random seeds for each model.
 
 \begin{table}[!ht]
-\caption{Matched model comparison on the 24 held-out HUST cells. MAE and q90 are reported in cycles.}
+\caption{Matched model comparison on the 24 held-out HUST cells. Metrics are averaged over 30 runs with different random seeds. MAE and q90 are reported in cycles.}
 \label{tab:hust_external}
 \centering
 \footnotesize
@@ -892,7 +846,7 @@ The higher prediction errors and lower interval coverage on the secondary-test c
 
 \section*{Declarations}
 
-\noindent\textbf{Authors' contributions} Chang Liu contributed to Conceptualization, Methodology, Software, Investigation, Formal analysis, and Writing—original draft. Qingxiang Li contributed to Data curation, Investigation, and Validation. Zhou Huang contributed to Formal analysis, Visualization, and Writing—review and editing. Congyan Chen contributed to Formal analysis, Funding acquisition, Project administration, Supervision, Validation, and Writing—review and editing.
+\noindent\textbf{Authors' contributions} Chang Liu contributed to Conceptualization, Methodology, Software, Investigation, Formal analysis, and Writing—original draft. Qingxiang Li contributed to Data curation, Investigation, and Validation. Congyan Chen contributed to Formal analysis, Funding acquisition, Project administration, Supervision, Validation, and Writing—review and editing.
 
 \noindent\textbf{Funding} This work was supported by the Guangdong Basic and Applied Basic Research Foundation (Grant No.~2024A1515011962).
 

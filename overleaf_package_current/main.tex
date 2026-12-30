@@ -1,4 +1,4 @@
-% Springer Nature journal manuscript prepared for Ionics
+     % Springer Nature journal manuscript prepared for Ionics
 \documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
 
 \usepackage{graphicx}
@@ -46,7 +46,7 @@
 % \affil[2]{\orgdiv{Faculty of Information Technology}, \orgname{Monash University}, \orgaddress{\city{Clayton}, \state{VIC}, \postcode{3800}, \country{Australia}}}
 
 \abstract{
-Early prediction of capacity knee points is important for identifying the transition from gradual to accelerated degradation and enabling proactive lifetime management of lithium-ion batteries. However, early degradation signals are often weak and distributed unevenly along discharge curves, making reliable feature extraction difficult in small cohorts. To address this issue, this study proposes a stability-aware Local DeltaQ--ExtraTrees (LDQ-ET) framework for predicting absolute knee cycles from the first 150 cycles. The framework characterizes position-dependent discharge-curve changes using Local DeltaQ descriptors and employs bootstrap-informed ranking to identify reproducible features from ordered and highly correlated candidates. The selected descriptors are integrated with raw capacity/SOH and Global DeltaQ features for ExtraTrees regression, with knee cycles defined using a continuous broken-stick model fitted to corrected full-life SOH trajectories. On the same-batch and cross-batch test cohorts of the Severson dataset, LDQ-ET achieves MAEs of 38.23 and 64.15 cycles, with corresponding $R^2$ values of 0.957 and 0.868, respectively. Local DeltaQ descriptors improved prediction beyond whole-curve summaries. Bootstrap-stable selection further reduced MAE relative to Pearson selection on both Severson cohorts and after retraining on HUST. Target-definition sensitivity analysis on the Severson cohorts shows comparable performance under continuous broken-stick and chord-distance knee definitions. Training-calibrated nominal 90\% prediction intervals achieved empirical coverages of 0.95 and 0.85 in the primary and secondary cohorts, respectively. These findings highlight the predictive value of localized early discharge-curve features and support the applicability and predictive advantages of LDQ-ET under different experimental and operating conditions.
+Early prediction of capacity knee points is important for anticipating accelerated degradation and enabling proactive lifetime management of lithium-ion batteries. However, early degradation signals are often weak and unevenly distributed along discharge curves, making reliable feature extraction difficult in small cohorts. To address this issue, this study proposes a stability-aware Local DeltaQ--ExtraTrees (LDQ-ET) framework for predicting absolute knee cycles from the first 150 cycles. The framework characterizes position-dependent changes in discharge curves between cycles 10 and 150 using Local DeltaQ descriptors and combines bootstrap selection frequency with correlation strength to identify reproducible features. The selected descriptors are integrated with raw capacity, state of health (SOH), and Global DeltaQ features for ExtraTrees regression. Knee cycles are defined using a continuous broken-stick model fitted to corrected full-life SOH trajectories. On the same-batch and cross-batch test cohorts of the Severson dataset, LDQ-ET achieved mean absolute errors (MAEs) of 38.23 and 64.15 cycles, respectively. Local DeltaQ descriptors improved prediction beyond whole-curve summaries, while Bootstrap-stable selection further reduced MAE relative to Pearson selection. After retraining on the independent HUST dataset, LDQ-ET achieved an MAE of 56.69 cycles. The continuous broken-stick and chord-distance knee definitions yielded comparable predictive performance. Training-calibrated nominal 90\% prediction intervals achieved empirical coverage rates of 95\% and 85\% on the primary and secondary cohorts, respectively. These findings demonstrate the predictive value of localized discharge-curve features and stability-aware feature selection for early knee-point prediction.
 }
 
 \keywords{Lithium-ion battery, knee point prediction, Local DeltaQ, ExtraTrees, batch shift}
@@ -55,17 +55,17 @@ Early prediction of capacity knee points is important for identifying the transi
 
 \section{Introduction}\label{sec:introduction}
 
-Capacity knee-point prediction is an early-warning problem rather than a generic lifetime-regression task \cite{sohn2022twostage}. As battery health management increasingly integrates state estimation, degradation monitoring, and early warning to support a transition from scheduled maintenance toward predictive maintenance, a nticipating the onset of accelerated capacity loss becomes particularly important  \cite{kong2024batteryphm}. Lithium-ion cells can undergo a long period of gradual fading before accelerated capacity loss emerges, and the observed knee may reflect multiple internal-state trajectories and degradation pathways \cite{attia2022knees}. A useful predictor must therefore anticipate the transition before it becomes directly observable \cite{fermincueto2020kneepoint}. Such a capability could support charging control, maintenance planning, warranty decisions, and second-life screening \cite{hu2020prognostics, sulzer2021fielddata}. Early discharge measurements may contain only weak and nonuniform signatures of future degradation across the voltage range. Nevertheless, Severson et al. showed that subtle differences between early-cycle discharge curves contain useful information for battery lifetime prediction \cite{severson2019data}.
+Early prediction of the capacity knee point provides advance warning of the transition from gradual to accelerated capacity loss in lithium-ion batteries~\cite{sohn2022twostage}. As battery health management increasingly integrates state estimation, degradation monitoring, and early warning, maintenance strategies are shifting from scheduled to predictive approaches~\cite{kong2024batteryphm}. Lithium-ion cells can undergo a prolonged period of gradual capacity fading before accelerated degradation emerges. The observed knee may reflect multiple internal-state trajectories and degradation pathways~\cite{attia2022knees}. A useful predictor must therefore anticipate this transition before it becomes directly observable~\cite{fermincueto2020kneepoint}. Such a capability could support charging control, maintenance planning, warranty decisions, and second-life screening~\cite{hu2020prognostics,sulzer2021fielddata}. Early discharge measurements may contain only weak and unevenly distributed signatures of future degradation across the voltage range. Nevertheless, Severson et al.\ showed that subtle differences between early-cycle discharge curves contain useful information for battery lifetime prediction~\cite{severson2019data}.
 
 Building on this insight, extensive research has explored diverse diagnostic modalities to extract subtle prognostic signals prior to appreciable capacity loss. These include differential discharge characteristics, electrochemical impedance spectra, and formation-stage $Q(V)$ measurements \cite{jiang2023predicting,zhang2020impedance,rhyu2025formation}. Modern analytical pipelines integrate feature extraction, selection, and regression, while hybrid representations merge handcrafted and learned early-cycle features \cite{fei2021framework,roman2021pipeline,fei2022earlystage}. For early knee-cycle prediction, this motivates exploring how predictive information is localized across the discharge curve, as spatial details may be diluted or obscured by whole-curve summaries \cite{li2021oneshot, strange2021onecycle, paulson2022feature}.
 
-Against this background, recent studies have increasingly examined the onset of accelerated degradation in addition to conventional remaining-useful-life estimation. Relaxation-voltage approaches jointly estimate the knee point and remaining useful life, whereas history-free signals support degradation-stage assessment without long operating histories \cite{fan2024relaxation,zhao2024historyfree}. Generative models forecast SOH trajectories with knee and end-of-life quantities, while physics-guided learning incorporates knee information into full-trajectory prediction \cite{hu2025batterygpt,jia2024kneepoint}. Curve-level analyses based on differential voltage, incremental capacity, and local shape features further show the value of examining localized curve regions for knee-relevant representations \cite{fuhrmann2024dva,zheng2018icadva,wang2025ica,wang2024capacity,yu2025knee}. These data-driven associations provide an empirical complement to physics-based diagnostics \cite{birkl2017diagnostics,li2025degradationmodes}.
+Against this background, recent studies have increasingly examined the onset of accelerated degradation in addition to conventional remaining-useful-life estimation. Relaxation-voltage approaches jointly estimate the knee point and remaining useful life, whereas history-free signals support degradation-stage assessment without long operating histories \cite{fan2024relaxation,zhao2024historyfree}. Generative models forecast state-of-health (SOH) trajectories with knee and end-of-life quantities, while physics-guided learning incorporates knee information into full-trajectory prediction \cite{hu2025batterygpt,jia2024kneepoint}. Curve-level analyses based on differential voltage, incremental capacity, and local shape features further show the value of examining localized curve regions for knee-relevant representations \cite{fuhrmann2024dva,zheng2018icadva,wang2025ica,wang2024capacity,yu2025knee}. These data-driven associations provide an empirical complement to physics-based diagnostics \cite{birkl2017diagnostics,li2025degradationmodes}.
 
-In parallel with knee-targeted modeling, ensuring prediction robustness under changing operating conditions has become increasingly important. Domain-adapted, physics-informed, and domain-generalization methods address shifts in cell populations, protocols, temperatures, and chemistries \cite{lu2023deepsoh,wang2024pinn,zhang2025batlinet,li2024varying,tan2024magnet}. These studies highlight distributional change as a central consideration in battery prognosis and motivate explicit evaluation beyond the development distribution. Wu et al.~\cite{wu2026crosscondition} incorporated the mean of $\Delta Q(V)$ over a dataset-specific mid-voltage interval into an interpretable residual neural network for cross-condition knee-point prediction. Within this broader context, spatially localized discharge-curve descriptors offer a complementary feature-level route for representing early degradation information.
+A practical challenge in using localized discharge-curve features for early knee prediction is to select informative descriptors reproducibly. Overlapping Local DeltaQ windows generate ordered and highly correlated candidates; with small cohorts, their rankings can be unstable, and the spatial distribution of the retained descriptors may vary substantially across resamples \cite{nogueira2018stability, kalousis2007stability}. Fused lasso couples adjacent coefficients to exploit ordering \cite{tibshirani2005fused}. Stability selection evaluates ranking reproducibility under resampling, whereas random-forest interval selection identifies informative domains in functional predictors \cite{meinshausen2010stability,servien2024interval}. For Local DeltaQ, these approaches suggest considering both the strength of each descriptor's association with the knee cycle and its selection frequency across resamples.
 
-The practical use of localized descriptors depends on how they are selected. Overlapping Local DeltaQ windows generate ordered and highly correlated candidates; with small cohorts, their rankings can be unstable, and the spatial distribution of the retained descriptors may vary substantially across resamples \cite{nogueira2018stability, kalousis2007stability}. Fused lasso couples adjacent coefficients to exploit ordering \cite{tibshirani2005fused}. Stability selection evaluates ranking reproducibility under resampling, whereas random-forest interval selection identifies informative domains in functional predictors \cite{meinshausen2010stability,servien2024interval}. Motivated by these principles, a remaining challenge is to select localized discharge-curve descriptors reproducibly in small cohorts and to evaluate their predictive value across experimental batches and operating conditions.
+Beyond feature selection stability, an important question is whether the selected descriptors retain their predictive value across experimental batches and operating conditions. Domain-adapted, physics-informed, and domain-generalization methods address shifts in cell populations, protocols, temperatures, and chemistries \cite{lu2023deepsoh,wang2024pinn,zhang2025batlinet,tan2024magnet}. These studies highlight distributional change as a central consideration in battery prognosis and motivate explicit evaluation beyond the development distribution. Wu et al.~\cite{wu2026crosscondition} incorporated the mean of $\Delta Q(V)$ over a dataset-specific mid-voltage interval into an interpretable residual neural network for cross-condition knee-point prediction. This motivates evaluating whether reproducibly selected local descriptors provide predictive gains beyond whole-curve summaries and whether these gains persist across experimental batches.
 
-In this context, we develop a stability-aware Local DeltaQ--ExtraTrees (LDQ-ET) framework for prediction of the knee cycle from early-life battery measurements. Knee cycles are defined from full-life SOH trajectories, whereas the predictor uses only information available in the prescribed early observation window. The framework represents localized changes in discharge curves through Local DeltaQ descriptors, supplements them with global curve summaries and raw capacity/SOH features, and compares selector families with different stability and structural principles. The selected representation is combined with an ExtraTrees regressor \cite{geurts2006extremely}, finalized on the training partition of the Severson dataset, and evaluated without modification on the held-out primary-test and secondary-test cohorts. We assess the contributions of local descriptors and feature selection on the Severson cohorts and after retraining on the independent HUST dataset~\cite{yuan2022hust}.
+In this context, we develop a stability-aware Local DeltaQ--ExtraTrees (LDQ-ET) framework for predicting the knee cycle from early-life battery measurements. Knee cycles are defined from full-life SOH trajectories, whereas the predictor uses only information available within the early observation window. The framework characterizes localized changes in discharge curves through Local DeltaQ descriptors and combines them with global curve summaries and raw capacity/SOH features. We compare five feature selection methods with different emphases on feature relevance, selection stability, spatial structure, and redundancy. The selected representation is combined with an ExtraTrees regressor~\cite{geurts2006extremely}. The model is finalized on the training partition of the Severson dataset and subsequently evaluated on the held-out primary and secondary test cohorts. We assess the contributions of local descriptors and feature selection on both Severson test cohorts and repeat this evaluation after retraining on the independent HUST dataset~\cite{yuan2022hust}.
 
 The main contributions of this study are as follows:
 
@@ -87,9 +87,9 @@ The remainder of this paper is organized as follows. Section~\ref{sec:data_featu
 
 \subsection{Battery Datasets}\label{subsec:dataset}
 
-The main experiments used the public Severson/MIT--Stanford battery aging dataset \cite{severson2019data}, which provides full-life cycling records for 124 commercial A123 APR18650M1A lithium iron phosphate/graphite cells with a nominal capacity of 1.1~Ah and a nominal voltage of 3.3~V. The cells were cycled at 30~$^{\circ}$C under 72 one- or two-step fast-charging policies from 0 to 80\% state of charge, followed by a common 1C constant-current--constant-voltage stage from 80 to 100\% state of charge and an identical 4C discharge to 2.0~V. The deliberately varied charging policies produced a broad range of degradation lifetimes while retaining a common cell chemistry, temperature, and discharge protocol. This setting allows early discharge-curve differences to be examined in relation to a later degradation transition. The eligibility criteria, cohort roles, and held-out evaluation protocol are specified in Section~\ref{subsec:experimental_design}.
+The main experiments used the public Severson/MIT--Stanford battery aging dataset \cite{severson2019data}, which provides full-life cycling records for 124 commercial A123 APR18650M1A lithium iron phosphate/graphite cells with a nominal capacity of 1.1~Ah and a nominal voltage of 3.3~V. The cells were cycled at 30~$^{\circ}$C under 72 one- or two-step fast-charging policies from 0 to 80\% state of charge, followed by a common 1C constant-current--constant-voltage stage from 80 to 100\% state of charge and an identical 4C discharge to 2.0~V. The deliberately varied charging policies produced a broad range of degradation lifetimes while retaining a common cell chemistry, temperature, and discharge protocol. This setting allows early discharge-curve differences to be examined in relation to a later degradation transition. The eligibility criteria, cohort roles, and held-out evaluation protocol are specified in Section~\ref{sec:results}.
 
-The HUST battery aging dataset~\cite{yuan2022hust} was also used for external validation. It comprises 77 LFP/graphite cells tested at 30~$^{\circ}$C under a common charging protocol and different multistage discharge protocols. In contrast to the common discharge protocol in the Severson dataset, the varied discharge protocols in the HUST dataset provide a complementary experimental setting for evaluating the proposed framework.
+The HUST battery aging dataset~\cite{yuan2022hust} was also used for external validation. It comprises 77 LFP/graphite cells tested at 30~$^{\circ}$C under a common charging protocol and different multistage discharge protocols. This experimental design complements the Severson experiments, in which charging policies varied while the discharge protocol remained fixed.
 
 \subsection{SOH Preprocessing}\label{subsec:soh_preprocessing}
 
@@ -106,7 +106,7 @@ s_i^{\mathrm{raw}}(c_{i,\ell})=
 \label{eq:raw_soh}
 \end{equation}
 
-The complete raw SOH trajectory was first smoothed using a second-order Savitzky--Golay filter with a 21-observation window \cite{savitzky1964smoothing}. This fixed configuration was applied uniformly across cells to suppress short-term fluctuations while preserving the overall degradation trend. The smoothed trajectory was then constrained to be monotone non-increasing using isotonic regression \cite{best1990isotonic} to obtain a consistent representation of long-term capacity fading:
+The complete raw SOH trajectory was first smoothed using a second-order Savitzky--Golay (SG) filter with a 21-observation window \cite{savitzky1964smoothing}. This fixed configuration was applied uniformly across cells to suppress short-term fluctuations while preserving the overall degradation trend. The smoothed trajectory was then constrained to be monotone non-increasing using isotonic regression \cite{best1990isotonic} to obtain a consistent representation of long-term capacity fading:
 
 \begin{equation}
 \widetilde{\mathbf{s}}_i
@@ -114,7 +114,7 @@ The complete raw SOH trajectory was first smoothed using a second-order Savitzky
 \left[z_\ell-s_i^{\mathrm{SG}}(c_{i,\ell})\right]^2
 \quad \mathrm{subject\ to}\quad z_{\ell+1}\leq z_\ell,
 \end{equation}
-where $s_i^{\mathrm{SG}}(c_{i,\ell})$ is the Savitzky--Golay-smoothed trajectory and $\widetilde{s}_i(c_{i,\ell})=\widetilde{s}_{i,\ell}$.
+where $s_i^{\mathrm{SG}}(c_{i,\ell})$ is the SG-smoothed trajectory and $\widetilde{s}_i(c_{i,\ell})=\widetilde{s}_{i,\ell}$.
 
 
 \begin{figure}[!t]
@@ -126,7 +126,7 @@ where $s_i^{\mathrm{SG}}(c_{i,\ell})$ is the Savitzky--Golay-smoothed trajectory
 
 \FloatBarrier
 
-Figure~\ref{fig:soh_preprocessing} illustrates that SG smoothing suppresses short-scale fluctuations while preserving the overall degradation profile, whereas isotonic regression enforces a non-increasing trend consistent with the long-term capacity-fading assumption. The difference panel shows the magnitude and location of these preprocessing adjustments for the representative cell. Together, these steps provide a consistent representation of long-term capacity degradation for subsequent offline knee-cycle identification using the continuous broken-stick model.
+Figure~\ref{fig:soh_preprocessing}(a) shows that SG smoothing suppresses short-term fluctuations while preserving the overall degradation trend. Isotonic regression then enforces a non-increasing SOH trajectory. Figure~\ref{fig:soh_preprocessing}(b) shows the pointwise differences between the raw SOH measurements and the two processed trajectories, illustrating the magnitude and location of these preprocessing adjustments. The corrected SOH trajectory was subsequently used for offline knee-cycle identification with the continuous broken-stick model.
 
 \subsection{Continuous Broken-Stick Knee-Cycle Definition}\label{subsec:knee_label}
 
@@ -136,7 +136,7 @@ To characterize the transition from gradual to accelerated capacity fading, the 
 \qquad (u)_+=\max(u,0).
 \end{equation}
 
-The pre-knee and post-knee slopes were $\beta_{1,i}$ and $\beta_{1,i}+\beta_{2,i}$, respectively. The primary breakpoint minimized the residual sum of squares among candidates with negative pre- and post-knee slopes and an absolute post/pre slope ratio of at least 1.5. Model-fit improvement was assessed using $\mathrm{BIC}=n\log(\mathrm{RSS}/n)+p\log n$, where $n$ is the number of valid observations. We used $p=2$ for the single-line model and $p=4$ for the broken-stick model, including the estimated breakpoint. We defined $\Delta\mathrm{BIC}=\mathrm{BIC}_{\mathrm{single}}-\mathrm{BIC}_{\mathrm{broken}}$ and required $\Delta\mathrm{BIC}\geq10$. The broken-stick BIC used the unconstrained minimum-RSS fit, whose breakpoint coincided with the slope-constrained solution for every evaluated cell. Knee-cycle and slope-change uncertainty was assessed using 300 circular moving-block residual bootstrap replicates per cell. Residuals from the minimum-RSS broken-stick fit were centered and resampled using a block length of $\max(9,\operatorname{round}(\sqrt{n_i^{\mathrm{life}}}))$ observations. Each resampled residual sequence was added to the fitted trajectory, and the minimum-RSS breakpoint was re-estimated over the same candidate interval without imposing slope constraints. The 2.5th and 97.5th percentiles defined the 95\% intervals; slope conditions were evaluated separately for each replicate.
+The pre-knee and post-knee slopes were $\beta_{1,i}$ and $\beta_{1,i}+\beta_{2,i}$, respectively. The primary breakpoint minimized the residual sum of squares (RSS) among candidates with negative pre- and post-knee slopes and an absolute post/pre slope ratio of at least 1.5. Model-fit improvement was assessed using the Bayesian information criterion (BIC), defined as $\mathrm{BIC}=n\log(\mathrm{RSS}/n)+p\log n$, where $n$ is the number of valid observations. We used $p=2$ for the single-line model and $p=4$ for the broken-stick model, including the estimated breakpoint. We defined $\Delta\mathrm{BIC}=\mathrm{BIC}_{\mathrm{single}}-\mathrm{BIC}_{\mathrm{broken}}$ and required $\Delta\mathrm{BIC}\geq10$. The broken-stick BIC used the unconstrained minimum-RSS fit, whose breakpoint coincided with the slope-constrained solution for every evaluated cell. Knee-cycle and slope-change uncertainty was assessed using 300 circular moving-block residual bootstrap replicates per cell. Residuals from the minimum-RSS broken-stick fit were centered and resampled using a block length of $\max(9,\operatorname{round}(\sqrt{n_i^{\mathrm{life}}}))$ observations. Each resampled residual sequence was added to the fitted trajectory, and the minimum-RSS breakpoint was re-estimated over the same candidate interval without imposing slope constraints. The 2.5th and 97.5th percentiles defined the 95\% intervals; slope conditions were evaluated separately for each replicate.
 
 All 124 cells in the original dataset satisfied the primary knee criteria. The absolute post/pre slope ratio had a median of 9.94 and ranged from 1.88 to 18.05; the minimum $\Delta\mathrm{BIC}$ was 417.03. The 95\% bootstrap interval width for the knee cycle had a median of 21.0 cycles and ranged from 11.0 to 65.05 cycles.
 
@@ -169,7 +169,7 @@ The continuous broken-stick definition serves as the primary prediction target, 
 \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
 \setlength{\abovedisplayshortskip}{5pt plus 2pt minus 1pt}
 \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 1pt}
-We next constructed early-cycle representations using only measurements within the prescribed observation window. Localized DeltaQ features were extracted from discharge-curve differences through overlapping local-region statistics and morphology descriptors, preserving positional and shape-related information about early curve changes.
+We next constructed early-cycle representations using only measurements within the prescribed observation window. Localized DeltaQ features were extracted from discharge-curve differences using local-region statistics and morphology descriptors. Statistics computed over overlapping voltage regions characterize position-dependent changes, while morphology descriptors capture recurrent and atypical patterns in the difference curve.
 
 \noindent\textit{Early-cycle difference response.}
 Early capacity loss can remain small after the shape of the discharge response begins to change. The Severson dataset provides each linearly interpolated discharge-capacity curve $Q_{d,\mathrm{lin}}$ on the same descending voltage
@@ -225,7 +225,7 @@ M
 \end{aligned}
 \end{equation}
 
-Each 50-point window spans approximately 74~mV on the underlying voltage grid, providing a localized interval for regional statistical characterization. The window width and stride were prescribed to balance local voltage resolution against the number of overlapping regions and the resulting candidate-feature dimensionality. In particular, the 25-point stride yields a 50\% overlap, allowing a localized change near one region boundary to remain represented in the neighboring region.
+On the Severson voltage grid, each 50-point window spans approximately $74\,\mathrm{mV}$. The window width and stride were chosen to balance local voltage resolution against the dimensionality of the candidate feature set. A stride of 25 points yields a 50\% overlap between adjacent windows, allowing localized changes near the boundary of one window to be captured within the neighboring window.
 
 For each $\Omega_m$, eight descriptors were calculated,
 \begin{equation}
@@ -290,7 +290,7 @@ The sample standard deviation was calculated using the $n_i^{(150)}-1$ denominat
 =
 x_{i,n_i^{(150)}}-x_{i,1}.
 \]
-The raw-SOH slope and intercept were obtained by ordinary least-squares regression against physical cycle number.
+The raw-SOH slope and intercept were obtained by ordinary least squares (OLS) regression against physical cycle number.
 
 For the positive-increment descriptors, let
 \[
@@ -386,7 +386,7 @@ The 30 fixed descriptors were retained without supervised feature selection, whe
 \section{Methodology}
 \label{sec:model}
 
-Building on the feature representations defined in Section~\ref{sec:data_features}, the proposed stability-aware Local DeltaQ--ExtraTrees framework (LDQ-ET) maps early-cycle measurements to continuous knee-cycle estimates while using the full-life corrected SOH trajectory only to define the continuous broken-stick knee cycle offline. Figure~\ref{fig:methodology_framework} summarizes the three-stage workflow: Panel (a) illustrates the early-cycle inputs and knee-cycle label construction, Panel (b) presents the feature-selection and ExtraTrees model-development process, and Panel (c) shows the final prediction and evaluation workflow on the primary-test and secondary-test cohorts. The corresponding feature-selection, model-fitting, and evaluation procedures are detailed in Sections~\ref{subsec:region_selection}--\ref{subsec:reliability_protocol}.
+Building on the feature representations defined in Section~\ref{sec:data_features}, the proposed LDQ-ET framework maps early-cycle measurements to continuous knee-cycle estimates while using the full-life corrected SOH trajectory only to define the continuous broken-stick knee cycle offline. Figure~\ref{fig:methodology_framework} summarizes the three-stage workflow: Panel (a) illustrates the early-cycle inputs and knee-cycle label construction, Panel (b) presents the feature-selection and ExtraTrees model-development process, and Panel (c) shows the final prediction and evaluation workflow on the primary-test and secondary-test cohorts. The corresponding feature-selection, model-fitting, and evaluation procedures are detailed in Sections~\ref{subsec:region_selection}--\ref{subsec:reliability_protocol}.
 
 \begin{figure}[t]
 \centering
@@ -398,7 +398,7 @@ Building on the feature representations defined in Section~\ref{sec:data_feature
 \subsection{DeltaQ-Derived Descriptor Selection}
 \label{subsec:region_selection}
 
-The 326 local DeltaQ-derived candidates comprised 312 local-region descriptors and 14 morphology descriptors. To obtain a compact representation under a common feature budget, each selector retained $K=40$ descriptors from this candidate pool, allowing their performance to be compared under the same feature dimensionality. Five selector families were evaluated: Pearson for univariate relevance, Bootstrap-stable for ranking reproducibility, Region-balanced for spatial coverage, Contiguous-band for regional continuity, and mRMR-style for relevance--redundancy trade-offs.
+The Local DeltaQ candidate pool comprised 326 descriptors, including 312 local-region descriptors and 14 morphology descriptors. To obtain a compact representation and ensure a fair comparison among selectors, each method retained $K=40$ descriptors from the candidate pool. The five selectors emphasized different selection principles: Pearson for univariate relevance, Bootstrap-stable for ranking reproducibility, Region-balanced for spatial coverage, Contiguous-band for regional continuity, and a minimum redundancy--maximum relevance (mRMR)-style selector for balancing relevance and redundancy.
 
 For a training set $\mathcal{D}$, non-finite entries are imputed with the corresponding training-partition median, and zero-variance candidates are excluded before scoring. Candidate relevance is measured by the absolute Pearson correlation with the knee cycle,
 \begin{equation}
@@ -429,7 +429,7 @@ Two spatially structured selectors further use the stability-aware score $z_j$ t
 
 The correlation-based mRMR-style selector follows a different selection principle. It starts from the most relevant candidate and subsequently maximizes Pearson relevance minus 0.15 times the candidate's mean absolute correlation with the current selected set \cite{peng2005feature}. Together, these five selectors allow different relevance, stability, spatial-structure, and redundancy considerations to be compared under a common feature budget.
 
-All imputation \cite{wilimitis2023crossvalidation}, scoring, and selection statistics were estimated from the training portion of each nested-development split \cite{ambroise2002selectionbias, varma2006crossvalidation, krstajic2014pitfalls}. The development procedure used five outer folds repeated twice, with three-fold inner cross-validation for ExtraTrees configuration selection. Each selector family used the prespecified structural settings described above. Imputation, feature scoring, descriptor selection, and model fitting were repeated within each inner-training split. The selected ExtraTrees configuration and the corresponding selector settings were then used to refit the pipeline on the complete outer-training portion before evaluation on the outer-validation fold. The resulting outer-fold MAEs were used to compare the five selector families.
+All imputation \cite{wilimitis2023crossvalidation}, scoring, and selection statistics were estimated from the training portion of each nested-development split \cite{ambroise2002selectionbias, varma2006crossvalidation, krstajic2014pitfalls}. The development procedure used five outer folds repeated twice, with three-fold inner cross-validation (CV) for ExtraTrees configuration selection. Each selector family used the prespecified structural settings described above. Imputation, feature scoring, descriptor selection, and model fitting were repeated within each inner-training split. The selected ExtraTrees configuration and the corresponding selector settings were then used to refit the pipeline on the complete outer-training portion before evaluation on the outer-validation fold. The five selector families were compared using the mean absolute error (MAE) on each outer validation fold.
 
 For selector-family finalization, each family $m$ was ranked using the training-only development score
 \begin{equation}
@@ -438,9 +438,9 @@ S_m=\overline{\mathrm{MAE}}_m+0.10\,s_m+0.10\,\mathrm{MAE}^{\max}_m,
 \end{equation}
 where $\overline{\mathrm{MAE}}_m$, $s_m$, and $\mathrm{MAE}^{\max}_m$ are the mean, standard deviation, and maximum MAE across repeated outer folds, respectively. Lower values were preferred. The selector family with the lowest development score, $m^{*}=\arg\min_m S_m$, was retained for final model development.
 
-The selected selector family and ExtraTrees configuration were then used to refit the complete pipeline on all 41 training cells, followed by evaluation on the held-out primary-test and secondary-test cohorts.
+We then refitted the complete pipeline on all 41 training cells using the chosen feature selection method and ExtraTrees configuration. The resulting model was evaluated on the held-out primary and secondary test cohorts.
 
-\subsection{ExtraTrees Prediction And Pipeline Finalization}
+\subsection{ExtraTrees Prediction and Pipeline Finalization}
 \label{subsec:ldqet_prediction}
 
 For cell $i$, the selector returns $\mathcal{S}_{\mathcal{D}}=\mathcal{A}(\mathcal{D})$. The 30-dimensional always-retained vector $\mathbf{z}_i^{\mathrm{fixed}}$ comprises the 22 raw capacity/SOH descriptors and eight Global DeltaQ descriptors. It is concatenated with the selected DeltaQ-derived descriptors,
@@ -455,9 +455,9 @@ With 40 selected DeltaQ-derived descriptors and 30 fixed descriptors, $\mathbf{x
 \end{equation}
 where $h_t(\cdot)$ denotes the $t$th tree. The same 70-dimensional vector is supplied to every tree. At each node, ExtraTrees evaluates randomized split thresholds over a random 50\% subset of the input features and selects the split with the greatest reduction in regression impurity. The resulting ensemble captures nonlinear feature interactions without requiring feature scaling or a prescribed parametric relationship with the knee cycle.
 
-ExtraTrees hyperparameters were selected through the nested-development procedure described in Section~\ref{subsec:region_selection}, with model fitting performed separately within each training split. Using 500 trees for model screening, this procedure selected a minimum leaf size of 1. The selected configuration was subsequently refitted with 1200 trees per ensemble, following the prespecified final tree-count setting.
+ExtraTrees hyperparameters were selected using the nested CV procedure described in Section~\ref{subsec:region_selection}, with model fitting performed separately within each training split. During hyperparameter selection, each ensemble comprised 500 trees, and the selected minimum leaf size was 1. For final model training, the number of trees per ensemble was increased to 1200, as specified in advance.
 
-Following selector-family finalization, the selected method was refitted on all 41 training cells to obtain the final 40-feature subset. Thirty ExtraTrees ensembles were fitted to the same imputed 70-dimensional training matrix using the prespecified seeds 123--152. For test cell $i$, the reported point estimate is
+After selecting the feature selection method, we repeated feature selection on all 41 training cells to obtain the final set of 40 descriptors. We then fitted 30 ExtraTrees ensembles to the same imputed 70-dimensional training matrix using the prespecified random seeds 123--152. For test cell $i$, the reported point estimate is
 \begin{equation}
 \overline{y}_i=
 \frac{1}{30}\sum_{s=123}^{152}\widehat{y}_i^{(s)},
@@ -468,7 +468,7 @@ where $\widehat{y}_i^{(s)}$ is the prediction from the ensemble fitted with seed
 \label{subsec:reliability_protocol}
 
 Predictive performance is assessed at the cell level using mean absolute error (MAE), root mean squared error (RMSE), the coefficient of determination ($R^2$), and the 90th percentile of absolute error
-(q90-AE). These metrics summarize the typical error magnitude, place greater weight on larger errors, measure performance relative to the mean-target baseline, and characterize the upper tail of the absolute-error distribution, respectively. For the evaluation on the Severson cohorts, MAE and RMSE over $n$ cells are defined as
+(q90-AE). These metrics summarize the typical error magnitude, place greater weight on larger errors, measure performance relative to the mean-target baseline, and characterize the upper tail of the absolute-error distribution, respectively. For a held-out test cohort of $n$ cells, MAE and RMSE are defined as
 \begin{equation}
 \mathrm{MAE}=
 \frac{1}{n}\sum_{i=1}^{n}\left|y_i-\overline{y}_i\right|,
@@ -493,14 +493,12 @@ MAE and RMSE are reported in cycles, whereas $R^2$ is dimensionless. The q90-AE,
 q_{0.90}^{\mathrm{AE}}=
 Q_{0.90}\!\left(
 \left\{|y_i-\overline{y}_i|\right\}_{i=1}^{n}
-\right),
+\right).
 \end{equation}
-
-In the external validation (Section~\ref{subsec:hust_external}), the same metrics were computed for each run and averaged across 30 random seeds.
 
 For Table~\ref{tab:heldout_summary}, 95\% confidence intervals for MAE, RMSE, $R^2$, and q90-AE were estimated from 10,000 nonparametric cell-bootstrap replicates. In each replicate, $n$ cell records were sampled with replacement, and all metrics were recomputed from the corresponding observed values and 30-seed mean predictions. The 2.5th and 97.5th percentiles of the bootstrap distribution were reported as the interval limits. The 150-cycle estimates in Figure~\ref{fig:observation_budget}(b) and the continuous broken-stick estimates in Figure~\ref{fig:reliability_sensitivity}(b) use the MAEs and confidence intervals from Table~\ref{tab:heldout_summary}. The remaining MAE intervals in these panels were computed using 4,000 cell-bootstrap replicates.
 
-Prediction reliability was further assessed using the cell-level error distribution and an empirical interval calibrated from out-of-fold predictions during repeated outer cross-validation. Each training cell received one out-of-fold prediction in each of the two outer-CV repeats. Let $\widehat{y}_{i,a}^{\mathrm{OOF}}$ denote the prediction for cell $i$ from repeat $a\in\{1,2\}$. The repeat-averaged out-of-fold prediction and the corresponding absolute calibration residual were defined as
+Prediction reliability was further assessed using the cell-level error distribution and an empirical interval calibrated from out-of-fold (OOF) predictions during repeated outer CV. Each training cell received one OOF prediction in each of the two outer-CV repeats. Let $\widehat{y}_{i,a}^{\mathrm{OOF}}$ denote the prediction for cell $i$ from repeat $a\in\{1,2\}$. The repeat-averaged OOF prediction and the corresponding absolute calibration residual were defined as
 \begin{equation}
 \widehat{y}_i^{\mathrm{OOF}}
 =
@@ -531,10 +529,7 @@ We used $\alpha=0.10$. The resulting constant-width interval was used to summari
 \FloatBarrier
 \section{Experimental Results and Analysis}\label{sec:results}
 
-\subsection{Evaluation Cohorts}
-\label{subsec:experimental_design}
-
-The official partitions defined by Severson et al.~\cite{severson2019data} were retained as the basis of the main evaluation design. The external validation on the HUST dataset followed a separate training and held-out evaluation protocol, as described in Section~\ref{subsec:hust_external}. Predictions were made at cycle 150 using measurements from the first 150 cycles. For a cell with knee cycle $y_i$, the prediction lead time was $L_i=y_i-150$. Of the 124 cells that satisfied the primary knee criteria, 123 were retained for prediction evaluation ($y_i>150$), with only primary-test cell \texttt{b2c1} excluded because its knee occurred at cycle 94. The cohorts comprised 41 training cells, 42 primary-test cells, and 40 secondary-test cells. Table~\ref{tab:dataset} summarizes their sizes and knee-cycle distributions, with knee cycles reported as the median and the first and third quartiles in brackets.
+We retained the official data partitions of Severson et al.~\cite{severson2019data} and used the first 150 cycles for prediction, giving a prediction lead time of $L_i=y_i-150$. Of the 124 cells satisfying the primary knee criteria, 123 were retained ($y_i>150$). Only primary-test cell \texttt{b2c1} was excluded because its knee occurred at cycle 94. Table~\ref{tab:dataset} summarizes the resulting cohorts and their knee-cycle distributions. The HUST dataset was evaluated separately, as described in Section~\ref{subsec:hust_external}.
 
 \begin{table}[!ht]
 \caption{Cell counts, source-batch composition, and knee-cycle distributions across the Severson evaluation cohorts.}
@@ -564,15 +559,13 @@ Secondary test & 40 & 0/0/40 & 796.5 [670.25, 905] \\
 \end{table}
 \FloatBarrier
 
-The 41-cell training cohort supported model development and finalization, while the primary-test and secondary-test cohorts evaluated performance on held-out cells from the training source batches and a separate experimental batch, respectively.
-
-The training and primary-test cohorts had similar knee-cycle distributions, with medians of 428 and 429 cycles, respectively, and substantially overlapping interquartile ranges. In contrast, the secondary-test cohort had a median knee cycle of 796.5, approximately 369 cycles later than that of the training cohort. Its interquartile range of $[670.25,905]$ also lay entirely above those of the training and primary-test cohorts. The secondary-test cohort therefore provides an evaluation setting with a pronounced shift toward later knee cycles relative to the model-development cohort.
+The training and primary test cohorts were drawn from batches 1 and 2 and exhibited similar knee-cycle distributions, with medians of 428 and 429 cycles, respectively. The secondary test cohort, drawn from batch 3, exhibited a pronounced shift toward later knee cycles, with a median of 796.5 cycles and a non-overlapping interquartile range. These differences enabled assessment of both within-batch and cross-batch predictive performance.
 
 
-\subsection{Selector Comparison And Final Representation}
+\subsection{Feature Selection}
 \label{subsec:main_results}
 
-The 326 localized DeltaQ candidates provide overlapping and potentially redundant descriptions of early curve changes. Relative to the 41-cell development cohort, this high-dimensional and strongly correlated candidate pool can increase estimation variance, destabilize the retained feature set, and obscure the contribution of informative discharge regions. A compact feature-selection step was therefore required before model fitting. We compared the five selector families defined in Section~\ref{subsec:region_selection} in terms of predictive accuracy, cross-fold reproducibility, and spatial coverage. All selectors were evaluated using the same repeated outer 5-fold cross-validation procedure with two repeats, the same candidate pool, a fixed feature budget of $K=40$, and identical imputation and ExtraTrees development settings.
+The 326 localized DeltaQ candidates provide overlapping and potentially redundant descriptions of early curve changes. Relative to the 41-cell development cohort, this high-dimensional and strongly correlated candidate pool can increase estimation variance, destabilize the retained feature set, and obscure the contribution of informative discharge regions. A compact feature-selection step was therefore required before model fitting. We compared the five selector families defined in Section~\ref{subsec:region_selection} in terms of predictive accuracy, cross-fold reproducibility, and spatial coverage. All selectors were evaluated using the same repeated outer 5-fold CV with two repeats, the same candidate pool, a fixed feature budget of $K=40$, and identical imputation and ExtraTrees development settings.
 
 \begin{table}[!ht]
 \caption{Training-only comparison of five selector families across ten repeated outer folds. MAE is reported in cycles.}
@@ -599,7 +592,7 @@ mRMR-style          & $54.49\pm31.98$ & 113.89 & 0.622 \\
 
 \FloatBarrier
 
-Among the five selectors, Bootstrap-stable achieved the lowest mean and worst-fold MAEs and the highest mean pairwise Jaccard coefficient (Table~\ref{tab:selector_metrics}). The greater overlap between feature sets selected across folds (0.728 vs.\ 0.622 for mRMR-style) indicates more reproducible selection.
+Among the five selectors, Bootstrap-stable achieved the lowest mean and worst-fold MAEs and the highest mean pairwise Jaccard coefficient (Table~\ref{tab:selector_metrics}). Its mean Jaccard coefficient was 0.728, compared with 0.673 for Pearson and 0.622 for mRMR-style, indicating greater overlap between feature sets selected across folds and more reproducible feature selection.
 
 \FloatBarrier
 
@@ -612,17 +605,17 @@ Among the five selectors, Bootstrap-stable achieved the lowest mean and worst-fo
 
 \FloatBarrier
 
-Figure~\ref{fig:selector_comparison}(a) shows considerable overlap among the fold-wise MAE distributions, despite the lower central tendency of Bootstrap-stable. Panels (b) and (c) further illustrate its favorable error performance and higher feature-set consistency relative to the other selectors.
+Figure~\ref{fig:selector_comparison}(a) shows considerable overlap among the fold-wise MAE distributions of the five selectors, with Bootstrap-stable achieving the lowest mean MAE. Panels~(b) and~(c) further illustrate its lower worst-fold MAE and greater feature selection stability relative to the other selectors.
 
-The regional maps in Figure~\ref{fig:selector_comparison}(d) show that all five selectors emphasize the middle portion of the discharge coordinate to varying degrees. Contiguous-band produces a concentrated selection pattern, while Region-balanced distributes selected descriptors across a broader range of discharge segments. Bootstrap-stable primarily selects descriptors from windows 16--25, corresponding to approximately 2.53--2.94~V on the Severson discharge-voltage grid, with additional selections extending into adjacent regions.
+The heatmap in Figure~\ref{fig:selector_comparison}(d) shows that all five selectors emphasize the middle region of the discharge curve to varying degrees. Contiguous-band concentrates the selected descriptors within a relatively narrow interval, whereas Region-balanced distributes them across a broader range of discharge segments. Bootstrap-stable primarily selects descriptors from windows 16--25, corresponding to approximately $2.53$--$2.94\,\mathrm{V}$ on the Severson discharge-voltage grid, with additional selections extending into adjacent regions.
 
 We selected Bootstrap-stable for LDQ-ET based on its development score (Eq.~\ref{eq:selector_development_score}). Refitting on all training cells yielded 37 local-region descriptors and three morphology descriptors, which together with the 30 fixed features formed the final 70-dimensional representation.
 
 \FloatBarrier
-\subsection{Predictive Performance Across Test Cohorts}
+\subsection{Predictive Performance and Regressor Comparison}
 \label{subsec:test_performance}
 
-The finalized LDQ-ET model was evaluated on the primary-test and secondary-test cohorts described in Section~\ref{subsec:experimental_design}. Following the selector comparison in Section~\ref{subsec:main_results}, the 70-dimensional representation obtained using Bootstrap-stable was combined with the 1200-tree ExtraTrees regressor under the 150-cycle observation budget. Performance was summarized using cell-level MAE, RMSE, $R^2$, and the 90th-percentile absolute error (q90-AE), with 95\% confidence intervals reported in Table~\ref{tab:heldout_summary}.
+The finalized LDQ-ET model was evaluated on the primary-test and secondary-test cohorts summarized in Table~\ref{tab:dataset}. Following the selector comparison in Section~\ref{subsec:main_results}, the 70-dimensional representation obtained using Bootstrap-stable was combined with the 1200-tree ExtraTrees regressor under the 150-cycle observation budget. Performance was summarized using cell-level MAE, RMSE, $R^2$, and q90-AE, with 95\% confidence intervals reported in Table~\ref{tab:heldout_summary}.
 
 
 \begin{table}[!ht]
@@ -647,7 +640,7 @@ Test cohort
 & \shortstack{MAE (cycles)\\ \mbox{[95\% CI]}}
 & \shortstack{RMSE (cycles)\\ \mbox{[95\% CI]}}
 & \shortstack{$R^2$\\ \mbox{[95\% CI]}}
-& \shortstack{q90 AE (cycles)\\ \mbox{[95\% CI]}} \\
+& \shortstack{q90-AE (cycles)\\ \mbox{[95\% CI]}} \\
 \midrule
 Primary test
 & 42
@@ -674,21 +667,22 @@ Secondary test
 \label{fig:external_prediction} 
 \end{figure}
 
-As summarized in Table~\ref{tab:heldout_summary}, the frozen model achieved stronger predictive performance on the primary-test cohort, with an MAE of 38.23 cycles, an RMSE of 56.87 cycles, and an $R^2$ of 0.957. On the secondary-test cohort, MAE and RMSE increased to 64.15 and 88.74 cycles, respectively, while $R^2$ decreased to 0.868, indicating reduced predictive accuracy on the separate experimental batch. The q90-AE also increased from 95.50 to 153.15 cycles, indicating a broader upper tail of the absolute-error distribution in the secondary-test cohort.
+As summarized in Table~\ref{tab:heldout_summary}, LDQ-ET achieved an MAE of 38.23 cycles, an RMSE of 56.87 cycles, and an $R^2$ of 0.957 on the primary test cohort. On the secondary test cohort, MAE and RMSE increased to 64.15 and 88.74 cycles, respectively, while $R^2$ decreased to 0.868, indicating reduced predictive accuracy under batch shift. The q90-AE also increased from 95.50 to 153.15 cycles, indicating larger errors in the upper tail of the absolute error distribution.
 
+Figure~\ref{fig:external_prediction}(a) shows that predictions in both cohorts broadly follow the identity line. The primary test cells cluster more closely around this line, whereas the secondary test cells exhibit greater dispersion, with several late-knee cells showing underprediction. ExtraTrees generates predictions by averaging the mean target values of training samples within the terminal leaves of individual trees. This mechanism limits extrapolation beyond the range of training targets and may contribute to the underprediction of some late-knee cells.
 
-Figure~\ref{fig:external_prediction} provides cell-level context for the cohort-level summaries. Figure~\ref{fig:external_prediction}(a) shows that predictions in both cohorts broadly follow the identity line, although the primary-test cells are more tightly distributed around it, whereas the secondary-test cells exhibit greater dispersion, particularly through the underprediction of several late-knee cells. Because each ExtraTrees prediction is an average of training targets within terminal leaves, predictions for later-knee secondary cells remain anchored to the upper part of the training target distribution. This contrast is also evident in Figure~\ref{fig:external_prediction}(b), where the secondary-test absolute-error distribution is shifted toward larger values and has a broader upper tail. Figure~\ref{fig:external_prediction}(c) shows that seven of the 12 largest cell-level absolute errors, including the largest error, occur in the secondary-test cohort. Cell identifiers follow the form \textit{bNcM}, where \textit{bN} denotes the source batch and \textit{cM} the cell identifier. Large deviations are therefore present in both cohorts but are more prominent among the secondary-test cells. Finally, Figure~\ref{fig:external_prediction}(d) shows that the cohort-level MAEs remain nearly invariant across the 30 prespecified ExtraTrees seeds, at approximately 38.2 cycles for the primary-test cohort and 64.2 cycles for the secondary-test cohort. With the training set, selected feature subset, and imputation statistics fixed, cohort-level MAE showed low sensitivity to ExtraTrees randomization. The primary-test cohort consistently had lower MAE than the secondary-test cohort across the evaluated seeds.
+Figure~\ref{fig:external_prediction}(b) further shows that absolute errors are generally larger and more dispersed in the secondary cohort. As shown in Figure~\ref{fig:external_prediction}(c), seven of the 12 largest cell-level absolute errors, including the largest error, occurred in the secondary cohort. Cell identifiers follow the form bNcM, where bN denotes the source batch and cM denotes the cell identifier within that batch.
 
-The observed error patterns are consistent with differences in the early-cycle descriptor distributions, knee-cycle targets, or their relationship between the development data and the secondary batch. In particular, the underprediction of several late-knee cells suggests reduced predictive accuracy toward the upper end of the secondary knee-cycle range. Further investigation of the underlying factors would require additional batch-level covariates, mechanistic measurements, and evaluation on independent experimental batches.
+Figure~\ref{fig:external_prediction}(d) shows that across the 30 prespecified ExtraTrees seeds, MAE varied slightly around 38.2 cycles on the primary cohort and showed somewhat greater variation around 64.2 cycles on the secondary cohort. With the training set, selected features, and imputation statistics fixed, both cohorts exhibited relatively low sensitivity to ExtraTrees randomization. The primary cohort consistently achieved a lower MAE across all evaluated seeds.
+
+The larger prediction errors on the secondary cohort are consistent with the observed shift toward later knee cycles. Differences in early-cycle feature distributions and their relationships with knee cycles may also contribute to this decline in predictive performance. Further investigation using additional independent experimental batches and mechanistic measurements could help clarify the contributions of these factors.
 
 \FloatBarrier
 
-\subsection{Matched Regressor Comparison}\label{subsec:regressor_comparison}
-
-To evaluate the choice of regression model, we compared ExtraTrees with three alternative regressors on the Severson cohorts using the same finalized 70-dimensional representation obtained from Bootstrap-stable selection. All models were evaluated under the 150-cycle observation budget, with matched preprocessing, cohort splits, and prespecified random seeds. The comparison included SVR-RBF as a nonlinear kernel baseline, XGBoost as a gradient-boosted tree model, and Random Forest as a bagged tree ensemble. Table~\ref{tab:predictor_family} summarizes their training-CV and held-out test performance.
+To evaluate the choice of regression model, we compared ExtraTrees with three alternative regressors on the Severson cohorts using the same finalized 70-dimensional representation obtained from Bootstrap-stable selection. All models were evaluated under the 150-cycle observation budget, with matched preprocessing, cohort splits, and prespecified random seeds. The comparison included support vector regression with a radial basis function kernel (SVR-RBF) as a nonlinear kernel baseline, XGBoost as a gradient-boosted tree model, and Random Forest as a bagged tree ensemble. Table~\ref{tab:predictor_family} summarizes their training-CV and held-out test performance.
 
 \begin{table}[!ht]
-\caption{Matched regressor comparison using the complete representation. MAE and q90 are reported in cycles.}
+\caption{Matched regressor comparison using the complete representation. MAE and q90-AE are reported in cycles.}
 \label{tab:predictor_family}
 \centering
 \footnotesize
@@ -713,8 +707,8 @@ To evaluate the choice of regression model, we compared ExtraTrees with three al
 & \multicolumn{3}{c}{Primary}
 & \multicolumn{3}{c}{Secondary} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
-& & MAE & $R^2$ & q90
-  & MAE & $R^2$ & q90 \\
+& & MAE & $R^2$ & q90-AE
+  & MAE & $R^2$ & q90-AE \\
 \midrule
 % Ridge         & 104.86 & 165.84 & -1.440 & 316.24 & 193.62 & -1.900 & 378.80 \\
 SVR-RBF       & 70.94  & 75.34  & 0.625  & 146.80 & 159.82 & -0.284 & 328.00 \\
@@ -725,13 +719,13 @@ ExtraTrees    & 48.91  & 38.23  & 0.957  & 95.50  & 64.15  & 0.868  & 153.15 \\
 \end{tabularx}
 \end{table}
 
-Under the matched evaluation, SVR-RBF and XGBoost performed less favorably than the two randomized tree ensembles. SVR-RBF showed the largest secondary-test errors, with an $R^2$ of $-0.284$ and a q90-AE of 328.00 cycles, while XGBoost improved secondary-test performance but remained less accurate than Random Forest and ExtraTrees. Among the four regressors, ExtraTrees achieved the lowest MAE across training CV and both held-out cohorts. Compared with Random Forest, its MAE was lower by 7.38 cycles on the primary-test cohort and 6.37 cycles on the secondary-test cohort, supporting its selection as the regression model in LDQ-ET.
+Under the matched evaluation, SVR-RBF and XGBoost performed less favorably than the two randomized tree ensembles. SVR-RBF showed the largest errors on the secondary test cohort, with an $R^2$ of $-0.284$ and a q90-AE of 328.00 cycles. XGBoost performed better than SVR-RBF on this cohort but remained less accurate than Random Forest and ExtraTrees. Among the four regressors, ExtraTrees achieved the lowest MAE in training CV and on both held-out cohorts. Compared with Random Forest, its MAE was lower by 7.38 cycles on the primary test cohort and 6.37 cycles on the secondary test cohort.
 
-The favorable performance of Random Forest and ExtraTrees highlights the suitability of tree-based ensembles for modeling the nonlinear relationships between early-cycle descriptors and knee cycles. By combining raw capacity/SOH, Global DeltaQ, and localized descriptors, these models capture complex feature interactions without imposing a predefined global functional form. Compared with Random Forest, ExtraTrees introduces additional randomization in split thresholds, reducing reliance on fixed feature cut points. Under the matched evaluation, ExtraTrees achieved lower prediction errors across both test cohorts, demonstrating its advantage within the evaluated setting and supporting its selection as the final regressor in LDQ-ET.
+The favorable performance of Random Forest and ExtraTrees highlights the suitability of tree-based ensembles for capturing nonlinear relationships between early-cycle descriptors and knee cycles. These models can capture complex interactions among raw capacity/SOH, Global DeltaQ, and localized descriptors without requiring a predefined functional form. Compared with Random Forest, ExtraTrees introduces additional randomization by sampling split thresholds for candidate features at each node and selecting the best among the sampled splits. Under the matched evaluation, ExtraTrees achieved lower prediction errors on both test cohorts, supporting its selection as the final regressor in LDQ-ET.
 
 \FloatBarrier
 
-\subsection{Matched Input Ablation and Early-Observation Performance}
+\subsection{Feature Ablation and Observation Windows}
 \label{subsec:deep_comparison}
 
 At 150 cycles, we compared Raw/SOH alone with inputs that included Global DeltaQ, selected Local DeltaQ, or both. For the complete representation, we also compared Pearson and Bootstrap-stable selection. All ExtraTrees models used the same data splits and model settings, with feature selection repeated within each training split.
@@ -762,7 +756,7 @@ Complete representation (Bootstrap-stable) & 48.91 & 38.23 & 64.15 \\
 \end{tabularx}
 \end{table}
 
-Combining Global and Local DeltaQ with Raw/SOH yielded the lowest MAE on both Severson test cohorts (Table~\ref{tab:representation_comparison}). Adding Pearson-selected local descriptors to Raw/SOH and Global DeltaQ reduced MAE by 12.03 cycles on the primary test set and 81.31 cycles on the secondary test set. Switching to Bootstrap-stable selection reduced MAE by a further 2.42 and 6.44 cycles, respectively. Both gains were larger on the cross-batch cohort.
+As shown in Table~\ref{tab:representation_comparison}, the complete representation combining Raw/SOH, Global DeltaQ, and Bootstrap-stable-selected Local DeltaQ descriptors achieved the lowest MAE on both Severson test cohorts. Adding Pearson-selected Local DeltaQ descriptors to the Raw/SOH and Global DeltaQ baseline reduced MAE by 12.03 cycles on the primary test cohort and 81.31 cycles on the secondary test cohort. Replacing Pearson selection with Bootstrap-stable selection further reduced MAE by 2.42 and 6.44 cycles, respectively. The improvements from both localized descriptors and stability-aware selection were more pronounced on the cross-batch cohort.
 
 We compared observation budgets of 50, 100, and 150 cycles using the same 41 training, 42 primary-test, and 40 secondary-test cells, all with $y_i>150$. This common cohort enabled comparison of observation budgets while holding the evaluated cell population fixed. For each observation budget, the LDQ-ET representation was reconstructed using only measurements available within that window, with data-dependent feature selection repeated within the corresponding training splits. Performance was summarized using repeated-CV MAE, held-out MAE with 95\% cell-bootstrap confidence intervals, changes in held-out MAE relative to the 50-cycle configuration, and q90-AE.
 
@@ -773,13 +767,17 @@ We compared observation budgets of 50, 100, and 150 cycles using the same 41 tra
 \label{fig:observation_budget} 
 \end{figure}
 
-Figure~\ref{fig:observation_budget}(a) indicates that the mean training-only repeated-CV MAE decreased steadily as the observation window increased, reaching 48.91 cycles at 150 cycles. A similar trend is evident in Figure~\ref{fig:observation_budget}(b) for the held-out cohorts, where the primary-test MAE declined to 38.23 cycles and the secondary-cohort MAE decreased to 64.15 cycles at the longest window. Figure~\ref{fig:observation_budget}(c) quantifies these improvements relative to the 50-cycle configuration, corresponding to reductions of approximately 14 and 18 cycles, respectively. Figure~\ref{fig:observation_budget}(d) further illustrates that q90-AE decreased progressively with additional observations, reaching 95.50 cycles for the primary cohort and 153.15 cycles for the secondary cohort at 150 cycles.
+Figure~\ref{fig:observation_budget}(a) shows that the mean MAE from repeated CV on the training set decreased steadily as the observation window increased from 50 to 150 cycles, reaching 48.91 cycles. A similar trend was observed on both held-out cohorts (Figure~\ref{fig:observation_budget}(b)). At 150 cycles, MAE decreased to 38.23 cycles on the primary test cohort and 64.15 cycles on the secondary test cohort, corresponding to reductions of approximately 14 and 18 cycles, respectively, relative to the 50-cycle configuration (Figure~\ref{fig:observation_budget}(c)). Extending the observation window also reduced the magnitude of large prediction errors. As shown in Figure~\ref{fig:observation_budget}(d), q90-AE decreased to 95.50 and 153.15 cycles on the primary and secondary test cohorts, respectively, at 150 cycles.
 
-Across the evaluated observation budgets, extending the early-cycle window consistently reduced both MAE and q90-AE on the two held-out cohorts, with the 150-cycle configuration achieving the best predictive accuracy. The 50-cycle setting enabled predictions 100 cycles earlier, but at the cost of higher errors, illustrating the trade-off between prediction timeliness and accuracy.
+Among the three observation windows evaluated, the 150-cycle configuration achieved the highest predictive accuracy, whereas the 50-cycle configuration enabled predictions 100 cycles earlier at the cost of higher errors. These results illustrate the trade-off between prediction timeliness and accuracy.
 
 
 \FloatBarrier
-\subsection{Uncertainty Calibration and Target-Definition Sensitivity}
+% Reserved for Section 4.4
+% \subsection{Comparison with Existing Methods}
+% Comparison with adapted NRBO-XGB-RF and BASR-Net.
+
+\subsection{Uncertainty and Sensitivity Analysis}
 \label{subsec:robustness}
 
 We assessed prediction-interval calibration under batch shift by measuring coverage on both test cohorts. To examine sensitivity to the knee definition, we used the continuous broken-stick results from Table~\ref{tab:heldout_summary} as the reference. We evaluated the chord-distance and degradation-rate-threshold definitions on cells eligible under all three definitions.
@@ -791,11 +789,11 @@ We assessed prediction-interval calibration under batch shift by measuring cover
 \label{fig:reliability_sensitivity} 
 \end{figure}
 
-Figure~\ref{fig:reliability_sensitivity}a shows empirical coverages of 0.95 in the primary cohort and 0.85 in the secondary cohort for the training-calibrated nominal 90\% prediction interval. The interval half-width was 121.96 cycles, corresponding to a total width of 243.92 cycles for every test cell. The lower secondary-cohort coverage occurred alongside its broader absolute-error distribution in the point-prediction results. The error bars in Figure~\ref{fig:reliability_sensitivity}a denote 95\% Wilson confidence intervals for the empirical coverage estimates.
+As shown in Figure~\ref{fig:reliability_sensitivity}(a), the nominal 90\% prediction intervals calibrated on the training set achieved empirical coverage rates of approximately 95\% and 85\% in the primary and secondary test cohorts, respectively. Each prediction interval extended 121.96 cycles on either side of the predicted knee cycle, corresponding to a total width of 243.92 cycles. The lower coverage in the secondary cohort was consistent with the larger absolute prediction errors observed in this cohort. The error bars represent 95\% Wilson confidence intervals for the empirical coverage estimates.
 
-Figure~\ref{fig:reliability_sensitivity}b compares the held-out MAEs obtained under the three target definitions. The continuous broken-stick and chord-distance target definitions produced similar errors on both cohorts, with strongly overlapping cell-bootstrap confidence intervals. Their agreement indicates that the predictive results were relatively stable across these two closely related geometric descriptions of the degradation transition. In contrast, the degradation-rate-threshold target definition resulted in higher MAEs, with the increase being particularly pronounced on the secondary cohort. This pattern suggests that the degradation-rate-threshold rule defines a more challenging prediction target than the two geometry-based alternatives.
+Figure~\ref{fig:reliability_sensitivity}(b) compares the MAEs obtained on both test cohorts under the three knee definitions. The continuous broken-stick and chord-distance definitions yielded similar MAEs on both cohorts, with substantially overlapping cell-bootstrap confidence intervals. This agreement indicates that the predictive performance of LDQ-ET remained relatively stable across these two geometry-based knee definitions. In contrast, the degradation-rate-threshold definition yielded higher MAEs, particularly on the secondary cohort. This suggests that knee points identified using the degradation-rate threshold are more difficult to predict than those identified using the two geometry-based methods.
 
-Overall, the results show that LDQ-ET maintained similar predictive accuracy under the two geometry-based knee definitions, whereas the degradation-rate-threshold definition yielded larger errors. Meanwhile, the lower empirical coverage on the secondary cohort highlights the importance of evaluating prediction-interval calibration when transferring the model across experimental batches.
+Overall, these results indicate that the choice of knee definition affects the predictive accuracy of LDQ-ET. The lower empirical coverage on the secondary cohort also highlights the importance of evaluating prediction interval calibration in cross-batch applications.
 
 \FloatBarrier
 
@@ -804,10 +802,10 @@ Overall, the results show that LDQ-ET maintained similar predictive accuracy und
 
 To further evaluate the applicability of the proposed framework, we conducted an external validation using the independently collected HUST dataset. We retained the 150-cycle observation window and the continuous broken-stick knee definition. To accommodate voltage recovery at discharge-stage transitions, we interpolated discharged capacity at the first downward crossing of each voltage on a common 1,000-point grid from 3.25 to 2.10~V. We then differenced the curves at cycles 150 and 10. All 77 cells met the voltage-coverage and knee-label eligibility criteria.
 
-We randomly assigned 53 cells to training and 24 to held-out testing. The held-out cells had a knee-cycle median of 1167 [888, 1348], close to the training median of 1173, and spanned 675 to 1767 cycles. We refitted the pipelines on HUST using the prespecified selection rules and ExtraTrees configuration, with imputation and descriptor selection confined to the training cells. The base inputs comprised raw capacity/SOH and Global $\Delta Q$ features. Two further models added 40 local descriptors selected by absolute Pearson correlation or bootstrap-stable ranking. The Random Forest comparator used the same features as the bootstrap-stable ExtraTrees model. Performance metrics were averaged over 30 runs with different random seeds for each model.
+We randomly assigned 53 cells to training and 24 to held-out testing. The held-out cells had a knee-cycle median of 1167 [888, 1348], close to the training median of 1173, and spanned 675 to 1767 cycles. We refitted the pipelines on HUST using the prespecified selection rules and ExtraTrees configuration, with imputation and descriptor selection confined to the training cells. The base inputs comprised raw capacity/SOH and Global DeltaQ features. Two further models added 40 local descriptors selected by absolute Pearson correlation or Bootstrap-stable ranking. The Random Forest comparator used the same features as the Bootstrap-stable ExtraTrees model. For each model, predictions were averaged across 30 random seeds for each test cell before computing the performance metrics.
 
 \begin{table}[!ht]
-\caption{Matched model comparison on the 24 held-out HUST cells. Metrics are averaged over 30 runs with different random seeds. MAE and q90 are reported in cycles.}
+\caption{Matched model comparison on the 24 held-out HUST cells. MAE and q90-AE are reported in cycles.}
 \label{tab:hust_external}
 \centering
 \footnotesize
@@ -815,7 +813,7 @@ We randomly assigned 53 cells to training and 24 to held-out testing. The held-o
 \renewcommand{\arraystretch}{1.16}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccc@{}}
 \toprule
-Configuration & Regressor & MAE & $R^2$ & q90 \\
+Configuration & Regressor & MAE & $R^2$ & q90-AE \\
 \midrule
 Raw/SOH + Global DeltaQ & ExtraTrees & 71.54 & 0.797 & 151.94 \\
 Base + Pearson-selected Local DeltaQ & ExtraTrees & 63.42 & 0.854 & 135.34 \\
@@ -825,21 +823,20 @@ Base + Bootstrap-stable Local DeltaQ & Random Forest & 71.02 & 0.810 & 144.99 \\
 \end{tabular*}
 \end{table}
 
-After retraining on HUST, LDQ-ET achieved an MAE of 56.69 cycles, 20.76\% below that of the Raw/SOH and Global DeltaQ baseline (Table~\ref{tab:hust_external}). Replacing Pearson with Bootstrap-stable selection reduced MAE by 10.61\%, consistent with the improvement on both Severson test cohorts. Bootstrap-stable selection also increased $R^2$ and reduced q90-AE. With the same selected features, ExtraTrees outperformed Random Forest across all three metrics.
+After retraining on HUST, LDQ-ET achieved an MAE of 56.69 cycles, 20.76\% lower than that of the Raw/SOH and Global DeltaQ baseline (71.54 cycles) (Table~\ref{tab:hust_external}). Replacing Pearson with Bootstrap-stable selection reduced MAE from 63.42 to 56.69 cycles (10.61\%), consistent with the improvements observed on both Severson test cohorts. Compared with Pearson selection, Bootstrap-stable selection also increased $R^2$ and reduced q90-AE. With the same features selected by Bootstrap-stable selection, ExtraTrees outperformed Random Forest across all three metrics.
 
-Overall, the HUST results provide further empirical support for the predictive value of selected Local $\Delta Q$ descriptors and the effectiveness of the proposed LDQ-ET framework on an independently collected dataset. The consistent performance improvements across the two datasets suggest that the proposed framework offers both applicability and predictive advantages for early knee-cycle prediction under different experimental and operating conditions.
+Overall, the HUST results further support the predictive value of Local DeltaQ descriptors and the effectiveness of stability-aware feature selection. The consistent performance improvements across the two datasets suggest that LDQ-ET has potential for early knee-cycle prediction under different experimental and operating conditions.
 
 \FloatBarrier
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-
-This study developed a reproducible LDQ-ET framework for early prediction of lithium-ion battery knee cycles by integrating localized discharge-curve descriptors, stability-aware feature selection, and ExtraTrees regression. Under the predefined training and held-out evaluation protocol, the finalized framework achieved MAEs of 38.23 and 64.15 cycles on the primary-test and secondary-test cohorts, respectively. Local discharge-curve descriptors accounted for most of the improvement in early knee-cycle prediction over Raw/SOH and Global DeltaQ. Compared with Pearson selection, Bootstrap-stable selection yielded more reproducible feature sets across the Severson training folds and lower prediction errors on both Severson test cohorts and the HUST holdout. The consistent predictive improvements across the two datasets suggest that the proposed framework offers both applicability and predictive advantages under different experimental and operating conditions.
+This study developed a reproducible LDQ-ET framework for early prediction of lithium-ion battery knee cycles by integrating localized discharge-curve descriptors, stability-aware feature selection, and ExtraTrees regression. On the Severson dataset, LDQ-ET achieved MAEs of 38.23 and 64.15 cycles on the primary-test and secondary-test cohorts, respectively. Adding Local DeltaQ descriptors to the Raw/SOH and Global DeltaQ baseline accounted for most of the reduction in MAE on both test cohorts. Compared with Pearson selection, Bootstrap-stable selection yielded more reproducible feature sets across the Severson training folds and further reduced MAE on both Severson test cohorts and the HUST test set after retraining. The consistent improvements across the two datasets support the applicability of the proposed framework to early knee-cycle prediction under different experimental and operating conditions.
 
 ExtraTrees achieved the lowest MAE among the four regressors evaluated with the same selected features on Severson. Increasing the observation budget from 50 to 150 cycles consistently improved held-out MAE and q90-AE, demonstrating the trade-off between prediction timeliness and accuracy. Target-definition sensitivity analysis showed comparable performance under the two geometry-based knee definitions but higher errors under the degradation-rate-threshold definition. The nominal 90\% prediction intervals achieved empirical coverages of approximately 95\% and 85\% on the primary-test and secondary-test cohorts, respectively.
 
-The higher prediction errors and lower interval coverage on the secondary-test cohort highlight the remaining challenges of cross-batch generalization and uncertainty calibration. The external validation extended the evaluation to a different dataset and discharge protocol, although broader evaluation across independent datasets and data partitions would further strengthen the evidence for the framework's applicability. In addition, the reliance on fixed early-cycle observation budgets limits flexibility when operational data are incomplete or irregularly sampled. Future work will investigate domain adaptation across experimental batches, broader external validation, and adaptive observation strategies to improve the framework's applicability under more diverse operating conditions.
+The higher prediction errors and lower interval coverage on the secondary-test cohort highlight the challenges of cross-batch generalization and prediction interval calibration. Further evaluation across independent datasets and different data partitions would help assess the generalizability of the framework. Moreover, the reliance on fixed early-cycle observations limits its applicability to in-service and second-life batteries with incomplete cycling histories. Future work will investigate domain adaptation across experimental batches and extend the Local DeltaQ representation to observation windows at different stages of battery aging, with the aim of dynamically predicting the remaining cycles before the capacity knee point using limited historical data.
 
 
 \backmatter
